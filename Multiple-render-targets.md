@@ -10,7 +10,7 @@ public Form1()
 }
 private void Render()
 {
-    Global.BeginRender();
+	Global.BeginRender();
 	
 	Global.DCs[0].BeginDraw();
 	Global.DCs[0].Clear(new RawColor4(1, 0, 0, 1)); //red
@@ -20,7 +20,7 @@ private void Render()
 	Global.DCs[1].Clear(new RawColor4(0, 1, 0, 1)); //green
 	Global.DCs[1].EndDraw();
 	
-    Global.EndRender(); //Global.DCs[1] shows up on the window
+	Global.EndRender(); //Global.DCs[1] shows up on the window
 }
 ```
 Now, the screen should show up as green instead of red. But if you load a bitmap from the first context and draw it onto the second, it'll turn red again. It doesn't matter what context you use while creating an effect, a bitmap or an SVG. Any resource can be used in any context.

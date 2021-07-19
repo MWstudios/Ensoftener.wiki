@@ -63,4 +63,4 @@ public Form1()
 }
 ```
 # How does it work?
-On startup, Ensoftener sets all device context to have 32-bit float precision. Same thing also happens every time a render target is resized, that means every time the window size changes. The rest is implemented here, as the node linkage may vary based on your needs.
+On startup, Ensoftener sets all device contexts to have 32-bit float precision using the `RenderingControls` struct, which is an optional property of `DeviceContext`. Same thing also happens every time a render target is resized, that means every time the window size changes. The rest is implemented here, as the node linkage may vary based on your needs.

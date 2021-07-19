@@ -13,8 +13,13 @@ Global.DCs[0].EndDraw();
 ```
 can be shortened into this. Notice that the new() commands don't need to have a class name specified, which is a feature of .NET 5.
 ```csharp
-Global.DCs[0].ChainBeginDraw().ChainClear(new(1, 0, 0, 1)).ChainFillRectangle(new(0, 0, 100, 100), brush1).ChainDrawImage(shader1)
-	.ChainFillRectangle(new(0, 100, 200, 400), brush2).ChainDrawImage(shader2, new(100, 100)).ChainDrawBitmap(someBitmap).EndDraw();
+Global.DCs[0].ChainBeginDraw()
+	.ChainClear(new(1, 0, 0, 1))
+	.ChainFillRectangle(new(0, 0, 100, 100), brush1)
+	.ChainDrawImage(shader1)
+	.ChainFillRectangle(new(0, 100, 200, 400), brush2)
+	.ChainDrawImage(shader2, new(100, 100))
+	.ChainDrawBitmap(someBitmap).EndDraw();
 ```
 # How does it work?
 Extension methods in C# are static methods in a static class that can "insert" themselves into another, non-static class and pretend they come from there. In Visual Studio they show up as an arrow next to a purple cube. See DCChaining.cs or Global.cs for all the extensions available. This is how an extension method looks like:

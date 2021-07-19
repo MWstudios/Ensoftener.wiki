@@ -1,5 +1,5 @@
 # How to do it
-Aside from the extensions used for the new features, there are also extension methods that copy the already existing ones, with a small difference: They make the DeviceContext return itself, which means you can chain methods behind each other.
+Aside from the extensions used for the new features, there are also extension methods that copy the already existing ones, with a small difference: They make the `DeviceContext` return itself, which means you can chain methods behind each other.
 As a result, all draw calls will no longer take an unnecassarily large amount of workspace. For example, this:
 ```csharp
 Global.DCs[0].BeginDraw();

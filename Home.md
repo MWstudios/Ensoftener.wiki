@@ -1,1 +1,1 @@
-Welcome to the Ensoftener wiki!
+In this wiki you can find out all the information on how to use the Ensoftener library.

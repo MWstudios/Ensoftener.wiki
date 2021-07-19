@@ -6,7 +6,7 @@ This is a basic HLSL file that shows a red and green color based on coordinates.
 Texture2D InputTexture : register(t0);
 SamplerState InputSampler : register(s0);
 
-float4 main( float4 pos : SV_POSITION, float4 posScene : SCENE_POSITION, float4 uv0 : TEXCOORD0 ) : SV_Target
+float4 main(float4 pos : SV_POSITION, float4 posScene : SCENE_POSITION, float4 uv0 : TEXCOORD0) : SV_Target
 {
 	return float4(uv0.xy, 0, 1); //R and G, B, A
 }
@@ -52,4 +52,4 @@ Each custom effect needs to implement several methods in order to work. When cre
 
 Then, the effect specifies the rectangle size to draw on. By default, it's the same size as the size of the texture inputs, but I've made a workaround where you can change it (more on that in constant buffer creation). Then, before rendering, the effect sets up its constant buffer and uses the `SetSingleTransformNode()` shortcut to quickly create a shader nodegraph (more on that in Working with 32-bit float color depth).
 
-It'd be probably worth noting that an effect has a title, author and a description field, but these are absolutely useless and cannot be accessed in any way. I'm not sure what role does it play in Direct2D, most likely an unfinished feature that was supposed to show up in some node editor. But so far, Microsoft has only made a shader node editor for Direct3D, which is currently beyond our scope. If you're interested, you can enable the node editor in Visual Studio Installer's components.
+It'd be probably worth noting that an effect has a title, author and a description field, but these are absolutely useless and cannot be accessed in any way. I'm not sure what role does it play in Direct2D, most likely an unfinished feature that was supposed to show up in some node editor. But so far, Microsoft has only made a shader node editor for Direct3D, which is currently beyond our scope. If you're interested, you can enable the Direct3D node editor in Visual Studio Installer's components.

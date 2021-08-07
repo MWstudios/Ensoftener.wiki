@@ -1,8 +1,6 @@
-Shaders in Direct2D work like shaders in Blender: each has a node network inside, although Direct2D's nodes are more hidden and harder to set up if you don't know what you're doing. But I suppose that applies to Blender nodes as well.
+Shaders in Direct2D work like shaders in Blender: each has a node network inside, although Direct2D's nodes are more hidden and harder to set up if you don't know what you're doing. But I suppose that applies to Blender nodes as well. According to Microsoft, using nested effects is faster than rendering one after another via `Effect.SetInputEffect()`, however I haven't tested that out. Nonetheless, you should still be concerned about this feature if you're using a lot of pixel shaders and experiencing performance issues.
 # How to do it
-We'll need to override several methods from `ShadedEffectBase`, because nested effects work a bit differently than usual ones.
-
-Firstly, they aren't hidden behind `Effect<T>`, instead you're using the effect classes themselves. That brings some good news and some bad news: The good news is, you can edit constant buffers directly, no need to use the scuffed `Effect.SetValue()`. The bad news is, their methods are never called, since that would require using `Effect<T>` which we're not doing here. And that's why we'll be overriding a lot of methods - we need to call their methods along with our parent effect's.
+We'll need to override several methods from `ShadedEffectBase`, because nested effects work a bit differently than usual ones. They aren't hidden behind `Effect<T>`, instead you're using the effect classes themselves. That brings some good news and some bad news: The good news is, you can edit constant buffers directly, no need to use the scuffed `Effect.SetValue()`. The bad news is, their methods are never called, since that would require using `Effect<T>` which we're not doing here. And that's why we'll be overriding a lot of methods - we need to call their methods along with our parent effect's.
 
 In this example, we'll look at two nested effects inside an effect. For simplicity's sake, they're going to be `CloneablePixelShaders` (but other classes will work as well). This is how you do it:
 ```csharp
@@ -31,11 +29,11 @@ public class ShaderNest : ShadedEffectBase
 		transformGraph.Clear();
 		transformGraph.AddNode(shader1);
 		transformGraph.AddNode(shader2);
-                                                                    // +----------------------------------------------------------+
-		transformGraph.ConnectToEffectInput(0, shader1, 0); // |        +------------+              +------------+        |
-		transformGraph.ConnectNode(shader1, shader2, 0);    // O IN0 -> O ClampTest1 O -> float4 -> O ClampTest2 O -> OUT O
-		transformGraph.SetOutputNode(shader2);              // |        +------------+              +------------+        |
-	}                                                           // +----------------------------------------------------------+
+                                                                    // +----------------ShaderNest----------------+
+		transformGraph.ConnectToEffectInput(0, shader1, 0); // |        +---------+    +---------+        |
+		transformGraph.ConnectNode(shader1, shader2, 0);    // O IN0 -> O shader1 O -> O shader2 O -> OUT O
+		transformGraph.SetOutputNode(shader2);              // |        +---------+    +---------+        |
+	}                                                           // +------------------------------------------+
 }
 ```
 If you need to change a constant buffer inside the nested effects, override the `PrepareForRender()` method. (Assuming you've set up a constant buffer in the other class.)
@@ -47,3 +45,4 @@ public override void PrepareForRender(ChangeType changeType)
 }
 ```
 # How does it work?
+Again, aside from one page on Microsoft Docs, there is no other mention of this feature on the internet. It took me some time to figure out how exactly this should be done but here is the final result. The way it's done here more or less doesn't differentiate from the original C++ implementation (aside from the fact that we're overriding `ShadedEffectBase`).

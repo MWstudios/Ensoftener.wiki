@@ -1,7 +1,7 @@
 # How to do it
 SharpDX's `CustomEffectBase` class is by itself useless, however I've set up a much better class, `ShadedEffectBase`, which allows you to create a new shader within several lines. This tutorial assumes you already have a CSO shader file prepared, because covering the shading side and HLSL creation would be a long story. To summarize, you would download HLSL tools for Visual Studio and create a C++ project where you would write the HLSL files.
 
-This is a basic HLSL file that shows a red and green color based on coordinates.
+This is a basic HLSL file that shows red and green color based on coordinates.
 ```hlsl
 Texture2D InputTexture : register(t0);
 SamplerState InputSampler : register(s0);
@@ -44,7 +44,7 @@ Global.DCs[0].DrawImage(testShader, new RawVector2(100, 100)); //bitmap position
 bmp.Dispose(); //remember to dispose !!!
 ```
 # Automation
-If you're doing a simple pixel shader test and you don't want to waste time creating effect classes, there is a faster alternative: `CloneablePixelShader`. It's a shader template with 1 texture input and nothing else which you can use it for testing purposes:
+If you're doing a simple pixel shader test and you don't want to waste time creating effect classes, there is a faster alternative: `CloneablePixelShader`. It's a shader template with 1 texture input and nothing else which you can use for testing purposes:
 ```csharp
 public Form1()
 {

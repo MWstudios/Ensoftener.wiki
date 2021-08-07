@@ -9,6 +9,8 @@ Then, download the library from the release tab and add it as a project referenc
 
 Now it should be up and working!
 # Getting it to work
+This tutorial assumes that you already have some experience with Windows Forms. If you don't have experience with SharpDX, it doesn't matter, you can later play with the drawing commands after we're done with setting this up.
+
 In Form1.cs (or your form file), create a new `Form` class that you'll be running from Program.cs. The class will have a constructor, a `Run()` method and a method for rendering.
 ```csharp
 public partial class Form1 : Form
@@ -58,11 +60,13 @@ Now let's setup the `Render()` method. The `Global` class stores a list of devic
 ```csharp
 private void Render()
 {
-    Global.BeginRender();
+	Global.BeginRender();
 	Global.DCs[0].BeginDraw();
+
 	Global.DCs[0].Clear(new RawColor4(1, 0, 0, 1));
+
 	Global.DCs[0].EndDraw();
-    Global.EndRender(); 
+	Global.EndRender(); 
 }
 ```
 If you run the project, you should be seeing a red window.

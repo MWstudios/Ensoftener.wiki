@@ -71,6 +71,6 @@ private void Render()
 ```
 If you run the project, you should be seeing a red window.
 # How does it work?
-The first components that are created by Ensoftener are a `D3DDevice` and a `DirectWrite` factory used for rendering text. These are created using the new() command and don't need anything to be made. Then, a `D2DFactory` and a `D2DDevice` is created based on the first two.
+The first components that are created by Ensoftener are a `D3DDevice` and a `DirectWrite` factory used for rendering text. These are created using the new() command and don't need anything to be made. Then, a `D2DFactory` and a `D2DDevice` is created based on the first two. Independently on those, there's a `DXGIFactory` and a `SwapChain` that displays the final output on the screen.
 
-Then, the library fabricates a specified amount of "setups", which is a group of components that have its own render target to draw. The MSDN says that every render target needs its own device for multithreaded rendering to work, however if it really works, I'm not sure. Each setup has a `DXGIFactory`, a `SwapChain`, a `Bitmap` that serves as the target and a `DeviceContext` for the actual drawing. My full implementation can be found in Global.cs (see `Initialize()` and `AddSetups()`).
+Then, the library fabricates a specified amount of "setups", which is a group of components that have its own render target to draw. The MSDN says that every render target needs its own device for multithreaded rendering to work, however if it really works, I'm not sure. Each setup has a `Bitmap` that serves as the target and a `DeviceContext` for the actual drawing. My full implementation can be found in Global.cs (see `Initialize()` and `AddSetups()`).

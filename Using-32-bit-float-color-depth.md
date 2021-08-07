@@ -19,6 +19,7 @@ float4 main(float4 pos : SV_POSITION, float4 posScene : SCENE_POSITION, float4 u
 }
 ```
 Thanks to float colors, we can save a value of 4 on a texture, which would the equivalent to (0, 1024, 1024) in bytes. The result should look like this:
+![](https://github.com/MWstudios/Ensoftener/blob/master/frac%20%C3%97%204.png)
 
 Keep in mind that using float colors also has a few drawbacks. For example, converting a float-based texture into a GDI bitmap takes much longer than a byte-based texture. If you want to create a context that uses the default byte colors, you can via the `Global.AddSetups()` command.
 # How does it work?

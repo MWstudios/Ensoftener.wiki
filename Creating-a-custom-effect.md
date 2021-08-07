@@ -18,11 +18,6 @@ public class Shader1 : ShadedEffectBase
 	static Guid sGuid = Guid.NewGuid();
 	
 	public Shader1() : base(sGuid) { }
-	
-	public static void Register(SharpDX.Direct2D1.Factory2 d2f, string csoShaderFile)
-	{
-		SetShaderFile(csoShaderFile); d2f.RegisterEffect<Shader1>(); // set this to your classname
-	}
 }
 ```
 In your Form, create an `Effect` object and add this to the constructor:
@@ -31,13 +26,14 @@ private Effect testShader;
 
 public Form1()
 {
-	Shader1.Register(Global.D2DFactory, "your shader.cso");
-	testShader = new Effect<Shader1>(Global.DCs[0]);
+	Global.D2DFactory.RegisterEffect<Shader1>();     //first we register the effect
+	Global.ShaderFile = "your shader file.cso"       //a global variable that tells Direct2D what pixel shader is going to be loaded
+	testShader = new Effect<Shader1>(Global.DCs[0]); //then we create the effect
 }
 ```
 Let's test the shader out. You can wither apply it to the whole screen...
 ```csharp
-Global.DCs[0].RenderScreenShader(testShader);
+Global.DCs[0].RenderScreenShaders(null, testShader);
 ```
 ...or you can load a bitmap and then apply the shader on that. In that case the shader only covers the bitmap, the rest of the screen remains untouched.
 Feel free to render the bitmap itself without the shader, just to assure it shows up.
@@ -45,7 +41,27 @@ Feel free to render the bitmap itself without the shader, just to assure it show
 var bmp = Global.DCs[0].LoadBitmapFromFile("your bitmap.png");
 testShader.SetInput(0, bmp, true);
 Global.DCs[0].DrawImage(testShader, new RawVector2(100, 100)); //bitmap position
-bmp.Dispose();
+bmp.Dispose(); //remember to dispose !!!
+```
+# Automation
+If you're doing a simple pixel shader test and you don't want to waste time creating effect classes, there is a faster alternative: `CloneablePixelShader`. It's a shader template with 1 texture input and nothing else which you can use it for testing purposes:
+```csharp
+public Form1()
+{
+	Global.ShaderFile = "your shader file.cso"
+	testShader = new Effect<CloneablePixelShader>(Global.DCs[0]); //no registering required, that was already done by the library
+}
+
+void OnRender()
+{
+	Global.BeginRender();
+	Global.DCs[0].BeginDraw();
+	
+	Global.DCs[0].RenderScreenShaders(null, testShader);
+	
+	Global.DCs[0].EndDraw();
+	Global.EndRender();
+}
 ```
 # How does it work?
 Each custom effect needs to implement several methods in order to work. When created, the effect loads a pixel shader and sets the buffer precision, in this case a 32-bit floating point. The only way to change the shader path on the fly is to make the variable static and expose it via a method, which is exactly what I did via `ShadedEffectBase.Register()`.

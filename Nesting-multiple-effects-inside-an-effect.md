@@ -1,0 +1,49 @@
+Shaders in Direct2D work like shaders in Blender: each has a node network inside, although Direct2D's nodes are more hidden and harder to set up if you don't know what you're doing. But I suppose that applies to Blender nodes as well.
+# How to do it
+We'll need to override several methods from `ShadedEffectBase`, because nested effects work a bit differently than usual ones.
+
+Firstly, they aren't hidden behind `Effect<T>`, instead you're using the effect classes themselves. That brings some good news and some bad news: The good news is, you can edit constant buffers directly, no need to use the scuffed `Effect.SetValue()`. The bad news is, their methods are never called, since that would require using `Effect<T>` which we're not doing here. And that's why we'll be overriding a lot of methods - we need to call their methods along with our parent effect's.
+
+In this example, we'll look at two nested effects inside an effect. For simplicity's sake, they're going to be `CloneablePixelShaders` (but other classes will work as well). This is how you do it:
+```csharp
+public class ShaderNest : ShadedEffectBase
+{
+	private readonly CloneablePixelShader shader1, shader2;
+	
+	public TwoLinkedEffects() : base(sGuid)
+	{
+		shader1 = new(); shader2 = new();
+	}
+	
+	static Guid sGuid = Guid.NewGuid();
+
+	public override void Initialize(EffectContext eC, TransformGraph graph)
+	{
+		Global.ShaderFile = "shader1.cso"; // set shader file
+		shader1.Initialize(eC, graph);     // initialize shader
+		Global.ShaderFile = "shader2.cso";
+		shader2.Initialize(eC, graph);
+		base.Initialize(eC, graph);        // also initialize itself
+	}
+
+	public override void SetGraph(TransformGraph transformGraph)
+	{
+		transformGraph.Clear();
+		transformGraph.AddNode(shader1);
+		transformGraph.AddNode(shader2);
+                                                                    // +----------------------------------------------------------+
+		transformGraph.ConnectToEffectInput(0, shader1, 0); // |        +------------+              +------------+        |
+		transformGraph.ConnectNode(shader1, shader2, 0);    // O IN0 -> O ClampTest1 O -> float4 -> O ClampTest2 O -> OUT O
+		transformGraph.SetOutputNode(shader2);              // |        +------------+              +------------+        |
+	}                                                           // +----------------------------------------------------------+
+}
+```
+If you need to change a constant buffer inside the nested effects, override the `PrepareForRender()` method. (Assuming you've set up a constant buffer in the other class.)
+```csharp
+public override void PrepareForRender(ChangeType changeType)
+{
+	shader1.SomeProperty = 1.0f;
+	shader1.UpdateConstants();
+}
+```
+# How does it work?

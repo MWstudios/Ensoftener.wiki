@@ -43,6 +43,8 @@ testShader.SetInput(0, bmp, true);
 Global.DCs[0].DrawImage(testShader, new RawVector2(100, 100)); //bitmap position
 bmp.Dispose(); //remember to dispose !!!
 ```
+### Small note about RenderScreenShaders()
+If you've rendered multiple screen shaders at once while using texture coordinates (uv0 in HLSL), you may have noticed that all shaders beyond the first one have moved their coordinates a bit. That's because chaining shaders via `Effect.SetInputEffect()` sets their tilesize to 1024×1024. I have no control over this, but you can work around that issue if you send the real texture size via a constant buffer and then try to resize the coordinates in HLSL. More on constant buffers later.
 # Automation
 If you're doing a simple pixel shader test and you don't want to waste time creating effect classes, there is a faster alternative: `CloneablePixelShader`. It's a shader template with 1 texture input and nothing else which you can use for testing purposes:
 ```csharp

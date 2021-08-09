@@ -1,5 +1,5 @@
 # How to do it
-Starting with Ensoftener 2.0, float colors are supported for every drawing command, from drawing lines and polygons to pixel shaders, removing the limitation of nested effects. Float colors, unlike regular byte colors, have a much wider channel range beyond 0-255. To prove that the bitmaps have float color depth, we'll use the following two shaders. The first shader will multiply texture coordinates by 4 and the second shader will frac them.
+Starting with Ensoftener 2.0, float colors are supported for nearly every drawing command, from drawing lines and polygons to pixel shaders, removing the limitation of nested effects. The only unsupported commands are gradient brushes, because they're for some reason clamped to a range of 0-1 (but solid color isn't). Float colors, unlike regular byte colors, have a much wider channel range beyond 0-255. To prove that the bitmaps have float color depth, we'll use the following two shaders. The first shader will multiply texture coordinates by 4 and the second shader will frac them.
 ```hlsl
 Texture2D InputTexture : register(t0);
 SamplerState InputSampler : register(s0);

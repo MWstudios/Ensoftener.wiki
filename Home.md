@@ -3,8 +3,10 @@ In this wiki you can find out all the information on how to use the Ensoftener l
 For better continuity, the tutorials go in this order:
 * [Installing and running](https://github.com/MWstudios/Ensoftener/wiki/Installing-and-running)
 * [Creating a custom effect](https://github.com/MWstudios/Ensoftener/wiki/Creating-a-custom-effect)
+* [The (nearly) complete guide to HLSL for Direct2D[(https://github.com/MWstudios/Ensoftener/wiki/The-(nearly)-complete-guide-to-HLSL-for-Direct2D)
 * [Translating, rotating and resizing bitmaps](https://github.com/MWstudios/Ensoftener/wiki/Translating,-rotating-and-resizing-bitmaps)
 * [One shader with multiple inputs](https://github.com/MWstudios/Ensoftener/wiki/One-shader-with-multiple-inputs)
+* [Nesting multiple effects inside an effect](https://github.com/MWstudios/Ensoftener/wiki/Nesting-multiple-effects-inside-an-effect)
 * [Adding a constant buffer and changing border size](https://github.com/MWstudios/Ensoftener/wiki/Adding-a-constant-buffer-and-changing-border-size)
 * [Using 32-bit float color depth](https://github.com/MWstudios/Ensoftener/wiki/Using-32-bit-float-color-depth)
 * [Using SVG images](https://github.com/MWstudios/Ensoftener/wiki/Using-SVG-images)

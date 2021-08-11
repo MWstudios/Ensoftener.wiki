@@ -1,0 +1,137 @@
+* How to do it
+** Setting up
+To access HLSL in Visual Studio, download [[https://marketplace.visualstudio.com/items?itemName=TimGJones.HLSLToolsforVisualStudio][HLSL tools for VS]] and then start a new C++ project. Then, delete all .cpp and .h files and create a new HLSL file. Visual Studio will automatically compile that via FXC, which means we can skip the process of setting up command lines. Before we start, right-click on the hlsl file in Solution Explorer > Properties > HLSL Compiler > Shader type and set it to Pixel Shader (version 5.0 recommended).
+
+You might've also noticed that there's a option to compile Direct2D effects. Don't turn it on, it will uselessly bloat your shader to 6 times the file size.
+** Declarations
+First, we'll start with registering all resources. There are three types of registering in HLSL that we need: the semantics, which work the same for every shader, the =register(xX)= keyword, which varies based on what you have sent via Direct2D, and preprocessor directives, as seen in C/C++.
+*** register() keyword
+The register keyword is used like this: =SomeResource : register(xX)= where lowercase x is a letter and uppercase X is a number. Each letter represents a resource type and each number represents a slot. Here's a table of some of the existing types:
+|b|A constant buffer with values that are passed to the buffer each frame. As the name says, the size of the buffer is constant, which means you can't pass an array of varying size. See "Adding a constant buffer and changing border size" for more info.|
+|c|If you need to load a value from a specific offset in the constant buffer, use =cX.x= where uppercase X is an offset by a multiple of 16 bytes and lowercase x is an offset by a multiple of 4 bytes (x, y, z or w). For example, =c2.w= loads a value from an offset of =c2= * 16 + =w (3)= * 4 = 44 bytes. You'll see the same pattern once we start working with value types.|
+|s|A texture sampler passed to InputTexture.Sample() (more on that later). It contains information on what sampling mode is used (you can set it in your program via =ShadedEffectBase.ScaleUpSampling= , =ShadedEffectBase.ScaleDownSampling= , =ShadedEffectBase.MipmapSampling= and =ShadedEffectBase.AnisotropicSampling= .|
+|t|A texture input. There can be multiple inputs and samplers at once.|
+|u|An unordered access view that contains a read/write buffer. This is a Direct3D feature, so we'll skip this one.|
+In this example, we pass 4 texture inputs to a shader, which means we can work with 4 texture and sampler slots.
+```hlsl
+Texture2D InputTexture1 : register(t0); //all slots start with 0
+Texture2D InputTexture2 : register(t1);
+Texture2D InputTexture3 : register(t2);
+Texture2D InputTexture4 : register(t3);
+
+SamplerState InputSampler1 : register(s0);
+SamplerState InputSampler2 : register(s1);
+SamplerState InputSampler3 : register(s2);
+SamplerState InputSampler4 : register(s3);
+```
+A constant buffer works like a regular struct. Loading from specific offsets can be done with `packoffset(cX)`. This example:
+```hlsl
+cbuffer values : register(b0)
+{
+	float value1;
+	float value2;
+	float value3;
+	float value4;
+	float value5;
+	float value6;
+	float value7;
+	float value8;
+}
+```
+is the same as:
+```hlsl
+cbuffer values : register(b0)
+{
+	float value1 : packoffset(c0.x);
+	float value2 : packoffset(c0.y);
+	float value3 : packoffset(c0.z);
+	float value4 : packoffset(c0.w);
+	float value5 : packoffset(c1.x);
+	float value6 : packoffset(c1.y);
+	float value7 : packoffset(c1.z);
+	float value8 : packoffset(c1.w);
+}
+```
+*** Semantics
+A semantic is a keyword that's officially recognised by HLSL and represents some information about the pixel you're drawing. They have to be passed as a parameter inside the main method, because if you declared them outside, they would be uniform for the entire image and that's not what we want.
+
+Generally, the main rendering method of a pixel shader looks like this:
+```hlsl
+float4 main(float4 pos : SV_POSITION, float4 scenePos : SCENE_POSITION, float4 uv0 : TEXCOORD0) : SV_TARGET
+{
+	return float4(1, 0, 0, 1); //red, no green, no blue, full transparency
+}
+```
+Let's examine the three semantics that are passed as parameters:
+|SV_POSITION|The absolute position of the pixel, starting in the top left corner of the window (not the monitor).|
+|SCENE_POSITION|Most of the time this will be considered by other programs as a non-existant semantic, however I can assure you it is. If you're using =DeviceContext.DrawImage()= to draw a shader at a specific location, then it's the position of the pixel relative to the position where you're drawing, also starting in the top left corner. If you're using =DeviceContext.RenderScreenShaders()= to draw a shader on the screen, then it's equal to SV_POSITION.|
+|TEXCOORDX|Same as SCENE_POSITION, but mapped to a range between 0-1 and the uppercase X is the slot of a texture input. If you're passing two textures with different sizes, then TEXCOORD0 is relative to the first bitmap's size and TEXCOORD1 is relative to the second bitmap's size. If you're rendering a shader on the whole screen, TEXCOORD0 will be screen ratio dependent, which could make your effects look stretched.|
+|SV_TARGET|The output of the pixel shader, basically what makes =main= the "main" rendering method.|
+A pixel shader's rendering size is usually the same as the texture input's size. Now you may be wondering what decides the size of the shader's output if you're passing multiple bitmaps with different sizes. The answer is =ShadedEffectBase.MapInputRectanglesToOutputRectangle(RawRectangle[] inputRects, RawRectangle[] inputOpaqueSubRects, out RawRectangle outputOpaqueSubRect)=. By default, it's =inputOpaqueSubRects[0]= , but you can override the method and define something else, such as the maximum of all inputs.
+
+There are many more semantics to talk about, but generally they're designed for vertex shaders and Direct3D and thus we're skipping them.
+*** Preprocessor directives and headers
+If you're a C/C++ user, then you already know what they do, however I'll still talk about the useful ones.
+
+Directives start with a hashtag (#) and tell the compiler to copy+paste code from another file or replace some names with a specified value. Let's say that you often use a certain number, in this case, 3.14159265359, and you don't want to type it down every time or you want to change it later:
+```hlsl
+float value1 = sin(2 * 3.1415926359);
+float value2 = sin(90 + 3.1415926359);
+float value3 = cos(90 + 3.1415926359);
+```
+Now this is not the best example, but the point still stands. To solve this, you can either declare a =const float= like you would in C#, or you can use the =#define= directive, which may or may not be faster:
+```hlsl
+#define PI = 3.1415926359;
+
+float value1 = sin(2 * PI);
+float value2 = sin(90 + PI);
+float value3 = cos(90 + PI);
+```
+There is also an =#include= directive to merge code from antoher file. HLSL files can also have headers (like in C/C++) - in this case, .hlsli files. HLSLI's don't need have any registers or semantics, their sole purpose is to contain methods that could be useful for other shaders (unlike in C/C++ where headers contain class info and empty methods).
+** Methods
+In HLSL, methods are not static, public nor private, all they have is parameters and a return value. Shading languages have a very specific quirk where a method can only call methods that were written *above* it (which you might be familiar with if you're a Shadertoy user). Now this could theoretically cause issues if you're trying to do recursion but I haven't run into such issue yet.
+
+This call is valid:
+```hlsl
+float Method1()
+{
+	return 1;
+}
+float Method2()
+{
+	return Method1();
+}
+```
+This call is not valid:
+```hlsl
+float Method2()
+{
+	return Method1(); //Method1 doesn't exist yet
+}
+float Method1()
+{
+	return 1;
+}
+```
+** Value types
+HLSL contains the following types: =int= , =min12int= , =min16int= , =uint= , =min16uint= , =float= , =min10float= , =min16float= , =half= and =double= . From what I understood, the "min" types mean that the hardware can choose whatever precision it wants, with the minimum amount being 10/12/16 bits. There is also a =string= type, but that's currently supported only by =printf()= , which doesn't do anything either (only when debugging), however there's a =PropertyType.String= when you're creating a constant buffer, so maybe that could be potentially useful (?).
+
+All types also have a vector and matrix variant, such as =float4= and =float4x4= . In vectors, the individual values are accessed either by =.r .g .b .a= or =.x .y .z .w= (GLSL also has =.p .q .r .s= but I've never seen anyone use it). In matrices, the values are accessed either by square brackets ( =matrix[5]= ) or by =._XX= where X is the row and column of the matrix. The components can be swizzled, which means you type =source.zzw= and it outputs a =float3= where both =result.x= and =result.y= is =source.z= and =result.z= is =source.w= . And yes, there is every possible combination of the components, even for matrices. You can only imagine what the dropdown menu looks like when you select a 4x4 matrix, but I can tell you it takes quite a few seconds to load.
+
+** Getting pixels
+Now that we have the input textures, what's next? Of course we need to get the pixels from the textures, otherwise they'd be useless.
+
+There are two types for loading pixels: either at a pixel position with no texture filtering or at a coordinate between 0-1 and with filtering. The filtering one is more used, however the 0-1 range can get unprecise and it's also more expensive.
+
+Filtered sampling is done like this. We can see that the seemingly useless sampler finally found its purpose.
+```hlsl
+InputTexture.Sample(InputSampler, uv0);
+```
+Unfiltered sampling is done like this. If you want your shader to be screen ratio indepedent, use this.
+```hlsl
+InputTexture.Load(pos.xyz);
+```
+There is also an option to load a single color channel, which, for some reason, returns a =float4= with all components set to the same channel.
+```hlsl
+InputTexture.GatherRed(pos.xyz);
+```

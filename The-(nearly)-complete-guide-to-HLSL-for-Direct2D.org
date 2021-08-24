@@ -138,7 +138,7 @@ InputTexture.Load(pos.xyz);
 ** Keywords and attributes
 The keywords in HLSL are similar to keywords that are available in all C langauges, such as =for= , =while= , =if= , =break= , =return= , =do= and =switch= . A new keyword, =discard= , stops the GPU and returns opaque black ( =float4(0, 0, 0, 0)= ).
 
-There are also several attribute available in HLSL:
+There are also several attributes available in HLSL:
 | *Attribute* | *Where it goes* | *Description* |
 | =[unroll]= |In front of a =for= statement|Because it's faster to execute mutiple lines in a row than loop back to a point, the compiler may dissect the loop if it loops for a constant value. This is the default solution, so it's actually not that necessary to specify this.|
 | =[loop]= |In front of a =for= statement|Forces the compiler to not dissect the loop at any cost. You need to specify this in variating loops or the compiler will throw an error.|

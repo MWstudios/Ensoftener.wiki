@@ -127,11 +127,20 @@ Filtered sampling is done like this. We can see that the seemingly useless sampl
 ```hlsl
 InputTexture.Sample(InputSampler, uv0);
 ```
+There is also an option to load a single color channel, which, for some reason, returns a =float4= with all components set to the same channel.
+```hlsl
+InputTexture.GatherRed(InputSampler, uv0);
+```
 Unfiltered sampling is done like this. If you want your shader to be screen ratio indepedent, use this.
 ```hlsl
 InputTexture.Load(pos.xyz);
 ```
-There is also an option to load a single color channel, which, for some reason, returns a =float4= with all components set to the same channel.
-```hlsl
-InputTexture.GatherRed(pos.xyz);
-```
+** Keywords and attributes
+The keywords in HLSL are similar to keywords that are available in all C langauges, such as =for= , =while= , =if= , =break= , =return= , =do= and =switch= . A new keyword, =discard= , stops the GPU and returns opaque black ( =float4(0, 0, 0, 0)= ).
+
+There are also several attribute available in HLSL:
+| *Attribute* | *Where it goes* | *Description* |
+| =[unroll]= |In front of a =for= statement|Because it's faster to execute mutiple lines in a row than loop back to a point, the compiler may dissect the loop if it loops for a constant value. This is the default solution, so it's actually not that necessary to specify this.|
+| =[loop]= |In front of a =for= statement|Forces the compiler to not dissect the loop at any cost. You need to specify this in variating loops or the compiler will throw an error.|
+| =[numthreads(X, Y, Z)]= |In front of a method|Specify the amount of parallel threads to start in compute shaders.|
+

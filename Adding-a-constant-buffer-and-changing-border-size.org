@@ -11,7 +11,7 @@ public struct Shader1Parameters
 	public float param1, param2;
 }
 
-public class Shader1 : ShadedEffectBase
+public class Shader1 : PixelShaderBase
 {
 	public Shader1Parameters cBuffer;
 	
@@ -62,7 +62,6 @@ I haven't found out the correct formatting for all types, however these are the 
 | =PropertyType.Uint32= | =0= |
 | =PropertyType.Int32= | =0= |
 | =PropertyType.Float= | =0= |
-| =PropertyType.Bool= | =0= |
 | =PropertyType.Vector2= | =(0, 0)= |
 | =PropertyType.Vector3= | =(0, 0, 0)= |
 | =PropertyType.Vector4= | =(0, 0, 0, 0)= |

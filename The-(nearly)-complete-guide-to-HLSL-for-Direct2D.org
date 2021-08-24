@@ -62,11 +62,8 @@ float4 main(float4 pos : SV_POSITION, float4 scenePos : SCENE_POSITION, float4 u
 	return float4(1, 0, 0, 1); //red, no green, no blue, full transparency
 }
 ```
-Let's examine the three semantics that are passed as parameters:
-|SV_POSITION|The absolute position of the pixel, starting in the top left corner of the window (not the monitor).|
-|SCENE_POSITION|Most of the time this will be considered by other programs as a non-existant semantic (even here on Github), however I can assure you it is. If you're using =DeviceContext.DrawImage()= to draw a shader at a specific location, then it's the position of the pixel relative to the position where you're drawing, also starting in the top left corner. If you're using =DeviceContext.RenderScreenShaders()= to draw a shader on the screen, then it's equal to SV_POSITION.|
-|TEXCOORDX|Same as SCENE_POSITION, but mapped to a range between 0-1 and the uppercase X is the slot of a texture input. If you're passing two textures with different sizes, then TEXCOORD0 is relative to the first bitmap's size and TEXCOORD1 is relative to the second bitmap's size. If you're rendering a shader on the whole screen, TEXCOORD0 will be screen ratio dependent, which could make your effects look stretched.|
-|SV_TARGET|The output of the pixel shader, basically what makes =main= the "main" rendering method.|
+For a complete list of semantics, see "List of available semantics".
+
 A pixel shader's rendering size is usually the same as the texture input's size. Now you may be wondering what decides the size of the shader's output if you're passing multiple bitmaps with different sizes. The answer is =ShadedEffectBase.MapInputRectanglesToOutputRectangle(RawRectangle[] inputRects, RawRectangle[] inputOpaqueSubRects, out RawRectangle outputOpaqueSubRect)=. By default, it's =inputOpaqueSubRects[0]= , but you can override the method and define something else, such as the maximum of all inputs.
 
 There are many more semantics to talk about, but generally they're designed for vertex shaders and Direct3D and thus we're skipping them.

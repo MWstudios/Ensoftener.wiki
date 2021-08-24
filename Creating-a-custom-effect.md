@@ -1,5 +1,5 @@
 # How to do it
-SharpDX's `CustomEffectBase` class is by itself useless, however I've set up a much better class, `ShadedEffectBase`, which allows you to create a new shader within several lines. This tutorial assumes you already have a CSO shader file prepared, because covering the shading side and HLSL creation would be a long story. To summarize, you would download HLSL tools for Visual Studio and create a C++ project where you would write the HLSL files.
+SharpDX's `CustomEffectBase` class is by itself useless, however I've set up a much better class, `PixelShaderBase`, which allows you to create a new shader within several lines. This tutorial assumes you already have a CSO shader file prepared, because covering the shading side and HLSL creation would be a long story. To summarize, you would download HLSL tools for Visual Studio and create a C++ project where you would write the HLSL files.
 
 This is a basic HLSL file that shows red and green color based on coordinates.
 ```hlsl
@@ -13,7 +13,7 @@ float4 main(float4 pos : SV_POSITION, float4 posScene : SCENE_POSITION, float4 u
 ```
 First, you create a class that represents the shader. Copy-paste this class everytime you want to add a new one.
 ```csharp
-public class Shader1 : ShadedEffectBase
+public class Shader1 : PixelShaderBase
 {
 	static Guid sGuid = Guid.NewGuid();
 	
@@ -44,7 +44,7 @@ Global.DCs[0].DrawImage(testShader, new RawVector2(100, 100)); //bitmap position
 bmp.Dispose(); //remember to dispose !!!
 ```
 ### Small note about RenderScreenShaders()
-If you've rendered multiple screen shaders at once while using texture coordinates (uv0 in HLSL), you may have noticed that all shaders beyond the first one have moved their coordinates a bit. That's because chaining shaders via `Effect.SetInputEffect()` sets their tilesize to 1024×1024. I have no control over this, but you can work around that issue if you send the real texture size via a constant buffer and then try to resize the coordinates in HLSL. More on constant buffers later.
+If you've rendered multiple screen shaders at once while using texture coordinates (uv0 in HLSL), you may have noticed that all shaders beyond the first one have moved their coordinates a bit. That's because chaining shaders via `Effect.SetInputEffect()` limits their tilesize to a maximum 1024×1024. I have no control over this, but you can work around that issue if you send the real texture size via a constant buffer and then try to resize the coordinates in HLSL. More on constant buffers later.
 # Automation
 If you're doing a simple pixel shader test and you don't want to waste time creating effect classes, there is a faster alternative: `CloneablePixelShader`. It's a shader template with 1 texture input and nothing else which you can use for testing purposes:
 ```csharp
@@ -66,7 +66,7 @@ void OnRender()
 }
 ```
 # How does it work?
-Each custom effect needs to implement several methods in order to work. When created, the effect loads a pixel shader and sets the buffer precision, in this case a 32-bit floating point. The only way to change the shader path on the fly is to make the variable static and expose it via a method, which is exactly what I did via `ShadedEffectBase.Register()`.
+Each custom effect needs to implement several methods in order to work. When created, the effect loads a pixel shader and sets the buffer precision, in this case a 32-bit floating point. The only way to change the shader path on the fly is to make the variable static and expose it via a method, which is exactly what I did via `PixelShaderBase.Register()`.
 
 Then, the effect specifies the rectangle size to draw on. By default, it's the same size as the size of the texture inputs, but I've made a workaround where you can change it (more on that in "Adding a constant buffer and changing border size"). Then, before rendering, the effect sets up its constant buffer and uses the `SetSingleTransformNode()` shortcut to quickly create a shader nodegraph (more on that in "Using 32-bit float color depth").
 

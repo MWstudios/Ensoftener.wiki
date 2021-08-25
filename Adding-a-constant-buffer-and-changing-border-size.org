@@ -21,7 +21,7 @@ public class Shader1 : PixelShaderBase
 	[PropertyBinding(1, "0", "0", "0")] //The first number is the property's index. Remember to assign it a unique index!
 	public float Param2 { get { return cBuffer.param2; } set { cBuffer.param2 = value; } }
 	
-	public override void UpdateConstants() //Passes the struct to GPU. Without this, it would be useless.
+	public override void PrepareForRender(ChangeType changeType) //Passes the struct to GPU. Without this, it would be useless.
 	{
 		dInfo?.SetPixelConstantBuffer(ref cBuffer);
 	}
@@ -56,7 +56,7 @@ If you've copied the previous example and tried to pass a =Vector= , you've gott
 ```csharp
 [PropertyBinding(1, "0", "0", "0")]
 ```
-The three strings in  =PropertyBinding= 's parameters actually stand for the minimum, maximum and the default value, however, they don't do anything by themselves. It's another unused feature that was probably supposed to be in a node editor slider or something similar (my suspicion is that not setting a property defaults to those). The problem is, while they're completely useless, they still require correct formatting *for every type*.
+The three strings in  =PropertyBinding= 's parameters actually stand for the minimum, maximum and the default value, however, they don't do anything by themselves. It's another unused feature that was probably supposed to be in a node editor slider or something similar (my suspicion is that not setting a property defaults to those). The problem is, while they're completely useless, they still require correct formatting *for every type*. This was a decision from SharpDX devs that could be avoided entirely, so do blame them for this.
 
 I haven't found out the correct formatting for all types, however these are the ones I know:
 | =PropertyType.Uint32= | =0= |

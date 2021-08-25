@@ -4,7 +4,7 @@ We'll need to override several methods from `ShadedEffectBase`, because nested e
 
 In this example, we'll look at two nested effects inside an effect. For simplicity's sake, they're going to be `CloneablePixelShaders` (but other classes will work as well). This is how you do it:
 ```csharp
-public class ShaderNest : ShadedEffectBase
+public class ShaderNest : PixelShaderBase
 {
 	private readonly CloneablePixelShader shader1, shader2;
 	

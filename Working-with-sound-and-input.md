@@ -2,7 +2,7 @@ There are four pillars of what makes a game: Graphics, sound, input and logic. S
 # Input
 To get some info about your mouse cursor, simply use `Input.MouseX`, `Input.MouseY` and `Input.[ButtonName].Held`.
 
-To get keyboard input, use `Input.IsKeyPressed()` or `Input.IsKeyEnabled()`. You might not know this, but Caps Lock, Num Lock and Scroll Lock aren't the only keys that have an on/off state. In fact, every key on the keyboard as an on/off state.
+To get keyboard input, use `Input.IsKeyPressed()` or `Input.IsKeyEnabled()`. You might not know this, but Caps Lock, Num Lock and Scroll Lock aren't the only keys that have an on/off state. In fact, every key on the keyboard has an on/off state.
 
 If you have an Xbox controller (like me), you can try getting inputs via `XboxInput.Controller[n].IsButtonPressed()`, as well as their joystick locations. You can also vibrate a controller via `XboxInput.Controller[n].Vibrate()`.
 # Sound

@@ -22,3 +22,4 @@ Each feature described here was set up in a different way:
 * Keyboard input is recieved via `GetKeyboardState` from user32.dll. I'm aware that there's a hundred other ways to do it, but this was, is and always will be the fastest way.
 * All controller inputs are done via `XInputGetState` and `XInputSetState` from xinput9_1_0.dll. This library was introduced with Windows Vista, so compatibility is not a problem.
 * WMPSound is a simpler variation of the `WindowsMediaPlayer` class from wmp.dll. All the methods and properties were already there, but you had to know where they are, because they were quite hidden in the sea of settings and subclasses.
+Now you may argue that you can set this up yourself. Of course you can set this up yourself, just like everything else in here. But the point of Ensoftener is to simplify everything, to make it more achievable. And all the stuff that was done for SharpDX was really calling for this, because anyone could get easily lost.

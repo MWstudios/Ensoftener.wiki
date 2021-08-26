@@ -28,19 +28,19 @@ public Form1()
 {
 	Global.D2DFactory.RegisterEffect<Shader1>();     //first we register the effect
 	Global.ShaderFile = "your shader file.cso"       //a global variable that tells Direct2D what pixel shader is going to be loaded
-	testShader = new Effect<Shader1>(Global.DCs[0]); //then we create the effect
+	testShader = new Effect<Shader1>(Global.Setups[0].DC); //then we create the effect
 }
 ```
 Let's test the shader out. You can wither apply it to the whole screen...
 ```csharp
-Global.DCs[0].RenderScreenShaders(null, testShader);
+Global.Setups[0].DC.RenderScreenShaders(null, testShader);
 ```
 ...or you can load a bitmap and then apply the shader on that. In that case the shader only covers the bitmap, the rest of the screen remains untouched.
 Feel free to render the bitmap itself without the shader, just to assure it shows up.
 ```csharp
-var bmp = Global.DCs[0].LoadBitmapFromFile("your bitmap.png");
+var bmp = Global.Setups[0].DC.LoadBitmapFromFile("your bitmap.png");
 testShader.SetInput(0, bmp, true);
-Global.DCs[0].DrawImage(testShader, new RawVector2(100, 100)); //bitmap position
+Global.Setups[0].DC.DrawImage(testShader, new RawVector2(100, 100)); //bitmap position
 bmp.Dispose(); //remember to dispose !!!
 ```
 ### Small note about RenderScreenShaders()
@@ -57,11 +57,11 @@ public Form1()
 void OnRender()
 {
 	Global.BeginRender();
-	Global.DCs[0].BeginDraw();
+	Global.Setups[0].DC.BeginDraw();
 	
-	Global.DCs[0].RenderScreenShaders(null, testShader);
+	Global.Setups[0].DC.RenderScreenShaders(null, testShader);
 	
-	Global.DCs[0].EndDraw();
+	Global.Setups[0].DC.EndDraw();
 	Global.EndRender();
 }
 ```

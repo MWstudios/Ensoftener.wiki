@@ -118,7 +118,7 @@ All types also have a vector and matrix variant, such as =float4= and =float4x4=
 ** Getting pixels
 Now that we have the input textures, what's next? Of course we need to get the pixels from the textures, otherwise they'd be useless.
 
-There are two types for loading pixels: either at a pixel position with no texture filtering or at a coordinate between 0-1 and with filtering. The filtering one is more used, however the 0-1 range can get unprecise and it's also more expensive.
+There are two types for loading pixels: either at a pixel position with no texture filtering or at a coordinate between 0-1 and with filtering. The filtering one is more used, however the 0-1 range can get unprecise and it's also more expensive. Filtering can be either bilinear, point or anisotropic, whatever you set back in =PixelShaderBase=.
 
 Filtered sampling is done like this. We can see that the seemingly useless sampler finally found its purpose.
 ```hlsl
@@ -139,5 +139,4 @@ There are also several attributes available in HLSL:
 | *Attribute* | *Where it goes* | *Description* |
 | =[unroll]= |In front of a =for= statement|Because it's faster to execute mutiple lines in a row than loop back to a point, the compiler may dissect the loop if it loops for a constant value. This is the default solution, so it's actually not that necessary to specify this.|
 | =[loop]= |In front of a =for= statement|Forces the compiler to not dissect the loop at any cost. You need to specify this in variating loops or the compiler will throw an error.|
-| =[numthreads(X, Y, Z)]= |In front of a method|Specify the amount of parallel threads to start in compute shaders.|
-
+| =[numthreads(X, Y, Z)]= |In front of the main method in compute shaders|Specify the amount of parallel threads to start in compute shaders. Imagine a 3D cube/table full of threads, where every threads recieves a portion of the texture and works with it. Before Shader Model 5, Z has to be 1, so it's more of a 2D table. But in Shader Model 5 and later, Z can be set to a maximum of 64. There is a limit of how many threads there can be (X * Y * Z). Before SM 5, it's 768, in SM 5 and later it's 1024.|

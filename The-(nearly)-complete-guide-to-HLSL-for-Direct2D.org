@@ -111,9 +111,13 @@ float Method1()
 }
 ```
 ** Value types
-HLSL contains the following types: =int= , =min12int= , =min16int= , =uint= , =min16uint= , =float= , =min10float= , =min16float= , =half= and =double= . From what I understood, the "min" types mean that the hardware can choose whatever precision it wants, with the minimum amount being 10/12/16 bits. There is also a =string= type, but that's currently supported only by =printf()= , which doesn't do anything either (only when debugging), however there's a =PropertyType.String= when you're creating a constant buffer, so maybe that could be potentially useful (?).
+HLSL contains the following types: =int= , =min12int= , =min16int= , =uint= , =min16uint= , =float= , =min10float= , =min16float= , =half= and =double= . From what I understood, the "min" types mean that the hardware can choose whatever precision it wants, with the minimum amount being 10/12/16 bits.
 
-All types also have a vector and matrix variant, such as =float4= and =float4x4= . In vectors, the individual values are accessed either by =.r .g .b .a= or =.x .y .z .w= (GLSL also has =.p .q .r .s= but I've never seen anyone use it). In matrices, the values are accessed either by square brackets ( =matrix[5]= ) or by =._XX= where X is the row and column of the matrix. The components can be swizzled, which means you type =source.zzw= and it outputs a =float3= where both =result.x= and =result.y= is =source.z= and =result.z= is =source.w= . And yes, there is every possible combination of the components, even for matrices. You can only imagine what the dropdown menu looks like when you select a 4x4 matrix, but I can tell you it takes quite a few seconds to load.
+There is also a =string= type, but that's currently supported only by =printf()= , which doesn't do anything either (only when debugging), however there's a =PropertyType.String= when you're creating a constant buffer, so maybe that could be potentially useful (?).
+
+All types also have a vector and matrix variant, such as =float4= and =float4x4= . In vectors, the individual values are accessed either by =.r .g .b .a= or =.x .y .z .w= (GLSL also has =.p .q .r .s= but I've never seen anyone use it). In matrices, the values are accessed either by square brackets ( =matrix[5]= ) or by =._XX= where X is the row and column of the matrix.
+
+The components can be swizzled, which means you type =source.zzw= and it outputs a =float3= where both =result.x= and =result.y= is =source.z= and =result.z= is =source.w= . And yes, there is every possible combination of the components, even for matrices. You can only imagine what the dropdown menu looks like when you select a 4x4 matrix, but I can tell you it takes quite a few seconds to load.
 
 ** Getting pixels
 Now that we have the input textures, what's next? Of course we need to get the pixels from the textures, otherwise they'd be useless.

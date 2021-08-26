@@ -5,7 +5,6 @@ For better continuity, the tutorials go in this order:
 * [Creating a custom effect](https://github.com/MWstudios/Ensoftener/wiki/Creating-a-custom-effect)
 * [The (nearly) complete guide to HLSL for Direct2D](https://github.com/MWstudios/Ensoftener/wiki/The-(nearly)-complete-guide-to-HLSL-for-Direct2D)
 * [List of available semantics](https://github.com/MWstudios/Ensoftener/wiki/List-of-available-semantics)
-* [Working with sound and input](https://github.com/MWstudios/Ensoftener/wiki/Working-with-sound-and-input)
 * [One shader with multiple inputs](https://github.com/MWstudios/Ensoftener/wiki/One-shader-with-multiple-inputs)
 * [Nesting multiple effects inside an effect](https://github.com/MWstudios/Ensoftener/wiki/Nesting-multiple-effects-inside-an-effect)
 * [Adding a constant buffer and changing border size](https://github.com/MWstudios/Ensoftener/wiki/Adding-a-constant-buffer-and-changing-border-size)
@@ -13,3 +12,4 @@ For better continuity, the tutorials go in this order:
 * [Using SVG images](https://github.com/MWstudios/Ensoftener/wiki/Using-SVG-images)
 * [Multiple render targets](https://github.com/MWstudios/Ensoftener/wiki/Multiple-render-targets)
 * [Chaining DeviceContext methods together](https://github.com/MWstudios/Ensoftener/wiki/Chaining-DeviceContext-methods-together)
+* [Working with sound and input](https://github.com/MWstudios/Ensoftener/wiki/Working-with-sound-and-input)

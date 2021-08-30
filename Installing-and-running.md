@@ -5,7 +5,7 @@ If you want to add Ensoftener to your project, you need .NET 5.0 and the followi
 * SharpDX.Direct2D1
 * SharpDX.Mathematics
 
-Then, download the library from the release tab and add it as a project reference in your solution. There is a second library called EnsoftenerCpp.dll, but you won't need it unless you're using compute shaders, which is not an issue now.
+Then, download the library from the release tab and add it as a project reference in your solution. (There is a second library called EnsoftenerCpp.dll, but as of Ensoftener 3.1, it does nothing useful.)
 
 Now it should be up and working!
 # Getting it to work

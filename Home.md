@@ -8,6 +8,7 @@ For better continuity, the tutorials go in this order:
 * [One shader with multiple inputs](https://github.com/MWstudios/Ensoftener/wiki/One-shader-with-multiple-inputs)
 * [Nesting multiple effects inside an effect](https://github.com/MWstudios/Ensoftener/wiki/Nesting-multiple-effects-inside-an-effect)
 * [Adding a constant buffer and changing border size](https://github.com/MWstudios/Ensoftener/wiki/Adding-a-constant-buffer-and-changing-border-size)
+* [Creating a compute shader](https://github.com/MWstudios/Ensoftener/wiki/Creating-a-compute-shader)
 * [Using 32-bit float color depth](https://github.com/MWstudios/Ensoftener/wiki/Using-32-bit-float-color-depth)
 * [Using SVG images](https://github.com/MWstudios/Ensoftener/wiki/Using-SVG-images)
 * [Multiple render targets](https://github.com/MWstudios/Ensoftener/wiki/Multiple-render-targets)

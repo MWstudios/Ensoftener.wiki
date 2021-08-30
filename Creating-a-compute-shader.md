@@ -50,7 +50,10 @@ Sampling commands in compute shaders are slightly altered. Instead of SV_POSITIO
 
 `InputTexture.Sample()` is replaced with `InputTexture.SampleLevel()`, which has an additional third parameter. Set it to 0.
 ```hlsl
-float4 color = InputTexture.SampleLevel(InputSampler, (dispatchThreadId.xy + resultRect.xy) * float2(sceneToInput0X.x, sceneToInput0Y.x) + float2(sceneToInput0X.y, sceneToInput0Y.y), 0);
+float4 color = InputTexture.SampleLevel(InputSampler,
+	(dispatchThreadId.xy + resultRect.xy)
+	* float2(sceneToInput0X.x, sceneToInput0Y.x)
+	+ float2(sceneToInput0X.y, sceneToInput0Y.y), 0);
 ```
 `InputTexture.Load()` stays the same.
 ```hlsl

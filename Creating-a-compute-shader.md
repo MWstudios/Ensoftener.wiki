@@ -93,3 +93,5 @@ public class ComputeTest : ComputeShaderBase
 	public override void PrepareForRender(ChangeType changeType) { cInfo?.SetConstantBuffer(ref constants); } //cInfo instead of dInfo
 }
 ```
+# How it does it work?
+`ComputeShaderBase` is an altered version of `PixelShaderBase` where `SetDrawingInformation` was replaced by `SetComputeInformation`. The rest was about me figuring out how the coordinate system in compute shaders works. Again, Microsoft tried to explain it with overcomplicated groups and threads, but at the end it's just a tiled texture.

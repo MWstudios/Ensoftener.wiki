@@ -2,7 +2,7 @@
 
 Starting with Ensoftener 3.0, you can create vertex and compute shaders. They work similarly to `PixelShaderBase` and are used by inheriting the `VertexShaderBase` and `ComputeShaderBase` classes. `VertexShaderBase` is a port of the [SharpDX vertex shader sample](https://github.com/sharpdx/SharpDX-Samples/tree/master/StoreApp/OldSamplesToBeBackPorted/D2DCustomVertexShaderEffect), which in return was a port of the [MSUWP vertex shader sample](https://github.com/microsoft/Windows-universal-samples/tree/main/Samples/D2DCustomEffects/cpp/VertexShader). It's fully functional, but requires extra setup and I haven't quite understood the process of creating those yet. Instead, we will focus on `ComputeShaderBase`, which also requires extra setup, but isn't that problematic.
 # How to do it
-Compute shader is a "better" version of a pixel shader - you can write to any pixel at any time. The texture is split into groups, or "tiles", which are then processed in parallel. This is a default compute shader class.
+Compute shader is a "better" version of a pixel shader - you can read from and write to any pixel from any point (the downside is, it's slower). The texture is split into groups, or "tiles", which are then processed in parallel. This is a default compute shader class.
 ```csharp
 public class ComputeTest : ComputeShaderBase
 {

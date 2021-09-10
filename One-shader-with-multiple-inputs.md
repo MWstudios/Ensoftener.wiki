@@ -2,7 +2,7 @@
 What used to be a painful implementation in SharpDX (speaking from my experience), is now merely a one-liner. Just add multiple `CustomEffectInput` attributes on top of your shader class. By default, each class has one input attribute, so if you want a shader to have, say, 4 inputs, add three more attributes:
 ```csharp
 [CustomEffectInput("Source2"), CustomEffectInput("Source3"), CustomEffectInput("Source4")]
-public class Shader1 : PixelShaderBase
+public class Shader1 : PVShaderBase
 {
 	//...
 }

@@ -36,7 +36,7 @@ As you can see, there is a new `RWTexture2D` type and a constant buffer even tho
 |-|-|
 |resultRect|The image rectangle. X and Y is the offset (usually 0), Z and W is the size of the texture, in pixels.|
 |outputOffset|The offset of the output (usually 0). Add it to the coordinates when writing into OutputTexture.|
-|sceneToInput0X|A horizontal transform of the texture, where X is (1 / width) and Y is the horizontal offset.|
+|sceneToInput0X|A horizontal transform of the texture, where X is (1 / texture width) and Y is the horizontal offset.|
 |sceneToInput0Y|Same as sceneToInput0X, but in vertical form.|
 
 Then, we add the main method. The main method has an attribute that specifies the tile size, in pixels. For semantics, see page "List of available semantics".
@@ -55,13 +55,13 @@ Sampling commands in compute shaders are slightly altered. Instead of SV_POSITIO
 ```hlsl
 float4 color = InputTexture.SampleLevel(InputSampler,
 	(dispatchThreadId.xy + resultRect.xy)
-	* float2(sceneToInput0X.x, sceneToInput0Y.x) //multiplying by inverse size results in a replacement of TEXCOORD
+	* float2(sceneToInput0X.x, sceneToInput0Y.x) //multiplying by (1 / size) results in a replica of TEXCOORD
 	+ float2(sceneToInput0X.y, sceneToInput0Y.y), 0); //adding offsets at the end (just like matrix transformation)
 ```
 `InputTexture.Load()` stays the same.
 ```hlsl
 color = InputTexture.Load(int3(dispatchThreadId.xy
-	+ float2(sceneToInput0X.y, sceneToInput0Y.y)
+	+ float2(sceneToInput0X.y, sceneToInput0Y.y) //again, the offset
 	+ resultRect.xy, 0));
 ```
 ## Adding a constant buffer

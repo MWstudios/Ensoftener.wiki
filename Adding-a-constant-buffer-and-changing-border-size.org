@@ -1,6 +1,6 @@
 A shader can have a constant buffer, that is, a struct with parameters that are passed to the GPU each frame. Since we can't access the shader class directly, we can only set parameters via =Effect.SetValue()=  (blame Microsoft for this decision, not the SharpDX devs).
 ** Important notice
-The values are passed to the GPU in chunks of 4 bytes. If you're passing a short or a boolean, you're gonna need to set the struct's layout to =LayoutKind.Explicit= and then manually adjust the values' offsets to multiples of 4, or they will all turn into garbage!
+The values are passed to the GPU in chunks of 4 bytes. If you're passing a short or a boolean, you're gonna need to set the struct's layout to =LayoutKind.Explicit= and then manually adjust the values' offsets to multiples of 4, or they will all turn into garbage! (Or you can use =(LayoutKind = LayoutKind.Sequential, Pack = 4)=.)
 
 Also read the "Min, max and default property value" section becuase you might run into issues if you don't.
 * How to do it
@@ -11,7 +11,7 @@ public struct Shader1Parameters
 	public float param1, param2;
 }
 
-public class Shader1 : PixelShaderBase
+public class Shader1 : PVShaderBase
 {
 	public Shader1Parameters cBuffer;
 	

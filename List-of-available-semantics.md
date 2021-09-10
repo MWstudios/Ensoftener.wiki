@@ -8,7 +8,7 @@
 |SV_ISFRONTFACE|bool|Splits a bitmap into two triangles. The lower left triangle returns `false` and the upper right triangle returns `true`. This flag indicates if the face is flipped, which means half of the image is facing the wrong way, which is strange.|
 |SV_PRIMITIVEID|uint|Same as `SV_ISFRONTFACE` , but in integer form. Returns 1 for the lower left triangle and 0 for the upper left triangle.|
 ## Visualization
-[[https://github.com/MWstudios/Ensoftener/blob/master/semantics.png]]
+[[https://github.com/MWstudios/Ensoftener/blob/master/images/semantics.png]]
 # Compute shaders
 |Semantic|Type|Description|
 |-|-|-|
@@ -16,3 +16,5 @@
 |SV_GroupThreadID|uint3|The position of the pixel relative to the tile. Imagine it as a modulo of the pixel position and the tile size.|
 |SV_GroupID|uint3|The ID of the tile being drawn, starting from the top left corner.|
 |SV_GroupIndex|uint|The ID of the pixel in the tile's "scanline". The pixels are indexed from left to right, then from top to bottom.
+## Visualization
+[[https://github.com/MWstudios/Ensoftener/blob/master/images/cs semantics.png]]

@@ -1,6 +1,6 @@
 **Note:** This feature requires EnsoftenerCpp.dll.
 
-Starting with Ensoftener 3.0, you can create vertex and compute shaders. They work similarly to `PixelShaderBase` and are used by inheriting the `VertexShaderBase` and `ComputeShaderBase` classes. `VertexShaderBase` is a port of the [SharpDX vertex shader sample](https://github.com/sharpdx/SharpDX-Samples/tree/master/StoreApp/OldSamplesToBeBackPorted/D2DCustomVertexShaderEffect), which in return was a port of the [MSUWP vertex shader sample](https://github.com/microsoft/Windows-universal-samples/tree/main/Samples/D2DCustomEffects/cpp/VertexShader). It's fully functional, but requires extra setup and I haven't quite understood the process of creating those yet. Instead, we will focus on `ComputeShaderBase`, which also requires extra setup, but isn't that problematic.
+Starting with Ensoftener 3.0, you can create vertex and compute shaders. They work similarly to `PVShaderBase` and are used by inheriting the `VertexShaderBase` and `ComputeShaderBase` classes. `VertexShaderBase` is a port of the [SharpDX vertex shader sample](https://github.com/sharpdx/SharpDX-Samples/tree/master/StoreApp/OldSamplesToBeBackPorted/D2DCustomVertexShaderEffect), which in return was a port of the [MSUWP vertex shader sample](https://github.com/microsoft/Windows-universal-samples/tree/main/Samples/D2DCustomEffects/cpp/VertexShader). It's fully functional, but requires extra setup and I haven't quite understood the process of creating those yet. Instead, we will focus on `ComputeShaderBase`, which also requires extra setup, but isn't that problematic.
 # How to do it
 Compute shader is a "better" version of a pixel shader - you can read from and write to any pixel from any point (the downside is, it's slower). The texture is split into groups, or "tiles", which are then processed in parallel. This is a default compute shader class.
 ```csharp
@@ -13,7 +13,7 @@ public class ComputeTest : ComputeShaderBase
 	public override RawInt3 CalculateThreadgroups(RawRectangle outputRect) { return new RawInt3(8, 4, 1); }
 }
 ```
-Assuming you went through the pixel shader tutorial, you can see that the class works just like `PixelShaderBase`, except that there's a new method called `CalculateThreadgroups`. This method determines how many tiles to draw, if the tile count and size is smaller than the texture size, only the covered part of the texture will be drawn.
+Assuming you went through the pixel shader tutorial, you can see that the class works just like `PVShaderBase`, except that there's a new method called `CalculateThreadgroups`. This method determines how many tiles to draw, if the tile count and size is smaller than the texture size, only the covered part of the texture will be drawn.
 
 Registering, creating the effect and drawing it doesn't differentiate from pixel shaders. Now let's create the compute shader in HLSL.
 
@@ -94,4 +94,4 @@ public class ComputeTest : ComputeShaderBase
 }
 ```
 # How it does it work?
-`ComputeShaderBase` is an altered version of `PixelShaderBase` where `SetDrawingInformation` was replaced by `SetComputeInformation`. The rest was about me figuring out how the coordinate system in compute shaders works. Again, Microsoft tried to explain it with overcomplicated groups and threads, but at the end it's just a tiled texture.
+`ComputeShaderBase` is an altered version of `PVShaderBase` where `SetDrawingInformation` was replaced by `SetComputeInformation`. The rest was about me figuring out how the coordinate system in compute shaders works. Again, Microsoft tried to explain it with overcomplicated groups and threads, but at the end it's just a tiled texture.

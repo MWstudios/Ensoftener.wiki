@@ -33,7 +33,7 @@ public Form1()
 ```
 Let's test the shader out. You can wither apply it to the whole screen...
 ```csharp
-Global.Setups[0].DC.RenderScreenShaders(null, testShader);
+Global.Setups[0].RenderScreenShaders(null, testShader);
 ```
 ...or you can load a bitmap and then apply the shader on that. In that case the shader only covers the bitmap, the rest of the screen remains untouched.
 Feel free to render the bitmap itself without the shader, just to assure it shows up.
@@ -59,7 +59,7 @@ void OnRender()
 	Global.BeginRender();
 	Global.Setups[0].DC.BeginDraw();
 	
-	Global.Setups[0].DC.RenderScreenShaders(null, testShader);
+	Global.Setups[0].RenderScreenShaders(null, testShader);
 	
 	Global.Setups[0].DC.EndDraw();
 	Global.EndRender();

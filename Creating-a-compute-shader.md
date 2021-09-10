@@ -1,6 +1,6 @@
-**Note:** This feature requires EnsoftenerCpp.dll.
+Starting with Ensoftener 3.0, you can create vertex and compute shaders. They work similarly to pixel shaders and are used by inheriting the `PVShaderBase` and `ComputeShaderBase` classes.
 
-Starting with Ensoftener 3.0, you can create vertex and compute shaders. They work similarly to `PVShaderBase` and are used by inheriting the `VertexShaderBase` and `ComputeShaderBase` classes. `VertexShaderBase` is a port of the [SharpDX vertex shader sample](https://github.com/sharpdx/SharpDX-Samples/tree/master/StoreApp/OldSamplesToBeBackPorted/D2DCustomVertexShaderEffect), which in return was a port of the [MSUWP vertex shader sample](https://github.com/microsoft/Windows-universal-samples/tree/main/Samples/D2DCustomEffects/cpp/VertexShader). It's fully functional, but requires extra setup and I haven't quite understood the process of creating those yet. Instead, we will focus on `ComputeShaderBase`, which also requires extra setup, but isn't that problematic.
+So far, we've used `PVShaderBase` for pixel shaders, but `PVShaderBase` also has a vertex shader stage that deforms the bitmap (or TEXCOORD, to be exact) before the pixel shader stage. `PVShaderBase`'s vertex shader is a port of the [SharpDX vertex shader sample](https://github.com/sharpdx/SharpDX-Samples/tree/master/StoreApp/OldSamplesToBeBackPorted/D2DCustomVertexShaderEffect), which in return was a port of the [MSUWP vertex shader sample](https://github.com/microsoft/Windows-universal-samples/tree/main/Samples/D2DCustomEffects/cpp/VertexShader). It's fully functional, but requires extra setup and I haven't quite understood the process of creating those yet. Instead, we will focus on `ComputeShaderBase`, which also requires extra setup, but isn't that problematic.
 # How to do it
 Compute shader is a "better" version of a pixel shader - you can read from and write to any pixel from any point (the downside is, it's slower). The texture is split into groups, or "tiles", which are then processed in parallel. This is a default compute shader class.
 ```csharp
@@ -13,7 +13,7 @@ public class ComputeTest : ComputeShaderBase
 	public override RawInt3 CalculateThreadgroups(RawRectangle outputRect) { return new RawInt3(8, 4, 1); }
 }
 ```
-Assuming you went through the pixel shader tutorial, you can see that the class works just like `PVShaderBase`, except that there's a new method called `CalculateThreadgroups`. This method determines how many tiles to draw, if the tile count and size is smaller than the texture size, only the covered part of the texture will be drawn.
+Assuming you went through the pixel shader tutorial, you can see that the class works just like `PVShaderBase`, except that there's a new method called `CalculateThreadgroups`. This method determines how many tiles to draw, if the tile count and size is smaller than the texture size, only the covered part of the texture will be drawn. This is the tile **count**, the tile **size** is specified on the HLSL side (more on that later).
 
 Registering, creating the effect and drawing it doesn't differentiate from pixel shaders. Now let's create the compute shader in HLSL.
 
@@ -39,7 +39,7 @@ As you can see, there is a new `RWTexture2D` type and a constant buffer even tho
 |sceneToInput0X|A horizontal transform of the texture, where X is (1 / width) and Y is the horizontal offset.|
 |sceneToInput0Y|Same as sceneToInput0X, but in vertical form.|
 
-Then, we add the main method. The main method has an attribute that specifies the tile size, in pixels. For semantics, see "List of available semantics".
+Then, we add the main method. The main method has an attribute that specifies the tile size, in pixels. For semantics, see page "List of available semantics".
 ```hlsl
 [numthreads(24, 16, 1)] //tile size is 24×16.
 void main(uint3 dispatchThreadId : SV_DispatchThreadID, uint3 groupThreadId : SV_GroupThreadID, uint3 groupId : SV_GroupID, uint groupIndex : SV_GroupIndex)
@@ -55,12 +55,14 @@ Sampling commands in compute shaders are slightly altered. Instead of SV_POSITIO
 ```hlsl
 float4 color = InputTexture.SampleLevel(InputSampler,
 	(dispatchThreadId.xy + resultRect.xy)
-	* float2(sceneToInput0X.x, sceneToInput0Y.x)
-	+ float2(sceneToInput0X.y, sceneToInput0Y.y), 0);
+	* float2(sceneToInput0X.x, sceneToInput0Y.x) //multiplying by inverse size results in a replacement of TEXCOORD
+	+ float2(sceneToInput0X.y, sceneToInput0Y.y), 0); //adding offsets at the end (just like matrix transformation)
 ```
 `InputTexture.Load()` stays the same.
 ```hlsl
-color = InputTexture.Load(int3(dispatchThreadId.xy + transform.yw + resultRect.xy, 0));
+color = InputTexture.Load(int3(dispatchThreadId.xy
+	+ float2(sceneToInput0X.y, sceneToInput0Y.y)
+	+ resultRect.xy, 0));
 ```
 ## Adding a constant buffer
 Since the b0 buffer is already in use, the constants are passed to b1. C#-wise, everything stays the same as in pixel shaders, except that the constant buffer is managed by a `ComputeInformation` class instead of a `DrawingInformation` one.

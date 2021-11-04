@@ -20,7 +20,7 @@ public class Shader1 : PVShaderBase
 	public Shader1() : base(sGuid) { }
 }
 ```
-In your `Program` class, create an `Effect` object and add this to the constructor:
+In your `Program` class, create an `Effect` object and add this to the main method:
 ```csharp
 static Effect testShader;
 
@@ -73,6 +73,6 @@ static void Render()
 # How does it work?
 Each custom effect needs to implement several methods in order to work. When created, the effect loads a pixel shader and sets the buffer precision, in this case a 32-bit floating point. The only way to change the shader path on the fly is to make the variable static and expose it via a method, which is exactly what I did via `Global.ShaderFile`.
 
-Then, the effect specifies the rectangle size to draw on. By default, it's the same size as the size of the texture inputs, but I've made a workaround where you can change it (more on that in "Adding a constant buffer and changing border size"). Then, before rendering, the effect sets up its constant buffer and uses the `SetSingleTransformNode()` shortcut to quickly create a shader nodegraph (more on that in "Using 32-bit float color depth").
+Then, the effect specifies the rectangle size to draw on. By default, it's the same size as the size of the texture inputs, but I've made a workaround where you can change it (more on that in "Adding a constant buffer and changing border size"). Then, before rendering, the effect sets up its constant buffer and uses the `SetSingleTransformNode()` shortcut to quickly create a shader nodegraph (more on that in "Nesting multiple effects inside an effect").
 
 It'd be probably worth noting that an effect has a title, author and a description field, but these are absolutely useless and cannot be accessed in any way. I'm not sure what role does it play in Direct2D, most likely an unfinished feature that was supposed to show up in some node editor. But so far, Microsoft has only made a shader node editor for Direct3D, which is currently beyond our scope. If you're interested, you can enable the Direct3D node editor in Visual Studio Installer's components.

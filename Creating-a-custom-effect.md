@@ -20,15 +20,20 @@ public class Shader1 : PVShaderBase
 	public Shader1() : base(sGuid) { }
 }
 ```
-In your Form, create an `Effect` object and add this to the constructor:
+In your `Program` class, create an `Effect` object and add this to the constructor:
 ```csharp
-private Effect testShader;
+static Effect testShader;
 
-public Form1()
+static void Main()
 {
+	Global.Form = new("Window Title") { ClientSize = new(1600, 900) };
+	Global.Initialize(1);
+
 	Global.D2DFactory.RegisterEffect<Shader1>();     //first we register the effect
 	Global.ShaderFile = "your shader file.cso"       //a global variable that tells Direct2D what pixel shader is going to be loaded
 	testShader = new Effect<Shader1>(Global.Setups[0].DC); //then we create the effect
+
+	RenderLoop.Run(Global.Form, Render); //IMPORTANT!!! This needs to be at the end, because this is where the code stops!
 }
 ```
 Let's test the shader out. You can wither apply it to the whole screen...
@@ -48,13 +53,13 @@ If you've rendered multiple screen shaders at once while using texture coordinat
 # Automation
 If you're doing a simple pixel shader test and you don't want to waste time creating effect classes, there is a faster alternative: `CloneablePixelShader`. It's a shader template with 1 texture input and nothing else which you can use for testing purposes:
 ```csharp
-public Form1()
+static void Main()
 {
 	Global.ShaderFile = "your shader file.cso"
 	testShader = new Effect<CloneablePixelShader>(Global.DCs[0]); //no registering required, that was already done by the library
 }
 
-void OnRender()
+static void Render()
 {
 	Global.BeginRender();
 	Global.Setups[0].DC.BeginDraw();

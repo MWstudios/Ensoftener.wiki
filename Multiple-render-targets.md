@@ -1,7 +1,7 @@
 # How to do it
 So far, we've only referenced `Global.Setups[0].DC`, which means we could only draw to one bitmap at a time. However, you can specify more than just one setup for drawing. In the constructor, set `Global.Initialize()` to 2 or more. You may now draw on multiple device contexts, but you can still display only one. Which one, is decided by `Global.OutputSetup`.
 ```csharp
-public Form1()
+static void Main()
 {
 	Global.Form = new("Window Title") { ClientSize = new(1600, 900) };
 	Global.Initialize(2); //two render targets
@@ -9,7 +9,7 @@ public Form1()
 	//Resizes the setup when the window resizes. Global.Setups[1] has it already set to true because it's the OutputSetup now.
 	Global.Setups[0].ResizeWithScreen = true;
 }
-private void Render()
+static void Render()
 {
 	Global.BeginRender();
 	

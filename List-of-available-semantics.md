@@ -1,4 +1,5 @@
 # Pixel shaders
+**Note: Pixel shader semantics are influenced by the vertex shader's output. Assuming the vertex shader stage is skipped, these are the default values.**
 |Semantic|Type|Description|
 |-|-|-|
 |SV_POSITION|float4|The absolute position of the pixel, starting in the top left corner of the window (not the monitor).|

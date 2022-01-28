@@ -5,8 +5,10 @@ To get some info about your mouse cursor, simply use `Input.MouseX`, `Input.Mous
 To get keyboard input, use `Input.IsKeyPressed()` or `Input.IsKeyEnabled()`. You might not know this, but Caps Lock, Num Lock and Scroll Lock aren't the only keys that have an on/off state. In fact, every key on the keyboard has an on/off state.
 
 If you have an Xbox controller (like me), you can try getting inputs via `XboxInput.Controller[n].IsButtonPressed()`, as well as their joystick locations. You can also vibrate a controller via `XboxInput.Controller[n].Vibrate()`.
+
+Starting with Ensoftener 5.0, input supports fake inputs. Fake inputs can be enabled via `Input.UseFakeInputs`. After that, you can use methods such as `Input.PressKey()` or `Input.LeftButton.Click()`.
 # Sound
-There are currently three sound implementations - `WindowsMediaPlayer`, WPF `MediaPlayer` (and DirectSound which currently does not work). It's usually tedious to set them up, but once they're set up, they work well. For example, here's how you make a looping MP3:
+There are currently three sound implementations - `WindowsMediaPlayer`, WPF `MediaPlayer` and CSCore's node-like wave and sample system. It's usually tedious to set them up, but once they're set up, they work well. For example, here's how you make a looping MP3:
 ```csharp
 using Ensoftener.Sound;
 
@@ -15,16 +17,27 @@ sfx.Loop = true;
 sfx.Volume = 100;
 sfx.Play();
 ```
-Both classes share the exact same properties, so you may simply switch between those by changing the class name. However, not all properties are supported by all classes.
-|Property|WMPSound|WPFSound|
-|-|-|-|
-|Volume|✔|✔|
-|Speed|✔|✔|
-|Position|✔|✔|
-|Balance|❌|✔|
-|Loop|✔ (Slower)|✔ (Fast)|
-|Length|✔|✔|
-|Metadata|✔|❌|
+Both classes share the exact same properties, so you may simply switch between those by changing the class name. However, not all properties are supported by all classes. Some properties take a longer time to process on some classes, so choose wisely.
+|Property|WMPSound|WPFSound|CSCSound|
+|-|-|-|-|
+|Volume|✔|✔|✔|
+|Speed|✔|✔|✔ (Slower)|
+|Position|✔|✔|✔|
+|Balance|❌|✔|✔|
+|Loop|✔ (Slower)|✔ (Fast)|✔ (Instant)|
+|Length|✔|✔|✔|
+|Metadata|✔|❌|❌|
+# Advanced uses of CSCSound
+CSCSound goes beyond just playing sound effects. Being an internal node system (like custom effects), it contains a `Modifier.Modifier` and a `Modifier.ModifierAdvanced` property, which can modify the sound signal and create custom effects.
+
+Here is a good example of `ModifierAdvanced`. It accepts delegates with the sample source and sound data as parameters.
+```csharp
+sfx.Modifier.ModifierAdvanced += (source, data) =>
+{
+	for (int i = data.Offset; i < data.Offset + data.Count; ++i) //every sample that's sent to be changed
+		data.Buffer[i] = MathF.Min(data.Buffer[i] * 4, 1); //clipping the sound
+};
+```
 # How does it work?
 Each feature described here was set up in a different way:
 * Mouse input is recieved via `Global.Form.MouseMove` and `Global.Form.MouseWheel` events. You can also set the mouse position, which is done via `Cursor.Position`. But before the mouse position is set, the coordinates need to be converted to screen coordinates.

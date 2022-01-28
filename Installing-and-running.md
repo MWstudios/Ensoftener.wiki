@@ -38,7 +38,7 @@ static void Main()
 {
 	Global.Form = new("Window Title") { ClientSize = new(1600, 900) };
 	Global.Initialize(1); // 1 setup for now
-	RenderLoop.Run(Global.Form, Render); //the second parameter is the Render method we created earlier. You need the SharpDX.Windows namespace for this
+	Global.Run(Render); //the parameter is the Render method we created earlier
 }
 ```
 Now let's setup the `Render()` method. The `Global` class stores a list of setups, however so far we've created only one. The "DC" is what's responsible for all rendering. We'll use it to turn the screen red.

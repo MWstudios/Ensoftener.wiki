@@ -7,12 +7,10 @@ static void Main()
 	Global.Initialize(2); //two render targets
 	Global.OutputSetup = Global.Setups[1]; //this is the one that'll show up on the window
 	//Resizes the setup when the window resizes. Global.Setups[1] has it already set to true because it's the OutputSetup now.
-	Global.Setups[0].ResizeWithScreen = true;
+	Global.Setups[0].ApplySettings(true, false);
 }
 static void Render()
 {
-	Global.BeginRender();
-	
 	Global.Setups[0].DC.BeginDraw();
 	Global.Setups[0].DC.Clear(new RawColor4(1, 0, 0, 1)); //red
 	Global.Setups[0].DC.EndDraw();

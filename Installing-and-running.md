@@ -45,7 +45,6 @@ Now let's setup the `Render()` method. The `Global` class stores a list of setup
 ```csharp
 static void Render()
 {
-	Global.BeginRender();
 	Global.Setups[0].DC.BeginDraw();
 
 	Global.Setups[0].DC.Clear(new RawColor4(1, 0, 0, 1));

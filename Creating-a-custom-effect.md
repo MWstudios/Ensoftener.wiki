@@ -33,7 +33,7 @@ static void Main()
 	Global.ShaderFile = "your shader file.cso"       //a global variable that tells Direct2D what pixel shader is going to be loaded
 	testShader = new Effect<Shader1>(Global.Setups[0].DC); //then we create the effect
 
-	RenderLoop.Run(Global.Form, Render); //IMPORTANT!!! This needs to be at the end, because this is where the code stops!
+	Global.Run(Render); //IMPORTANT!!! This needs to be at the end, because this is where the code stops!
 }
 ```
 Let's test the shader out. You can wither apply it to the whole screen...
@@ -61,7 +61,6 @@ static void Main()
 
 static void Render()
 {
-	Global.BeginRender();
 	Global.Setups[0].DC.BeginDraw();
 	
 	Global.Setups[0].RenderScreenShaders(false, testShader);
